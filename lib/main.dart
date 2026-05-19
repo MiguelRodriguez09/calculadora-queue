@@ -7,5 +7,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final appState = AppState();
   await appState.load();
+  await appState.loadAIContext();
   runApp(QueueCalcApp(appState: appState));
 }

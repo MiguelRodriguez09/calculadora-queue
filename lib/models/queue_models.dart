@@ -92,3 +92,35 @@ class CalculationResult {
     required this.steps,
   });
 }
+
+class CustomAIContext {
+  final String systemTitle;
+  final String lambdaLabel;
+  final String muLabel;
+  final String serverLabel;
+
+  const CustomAIContext({
+    required this.systemTitle,
+    required this.lambdaLabel,
+    required this.muLabel,
+    required this.serverLabel,
+  });
+
+  factory CustomAIContext.fromJson(Map<String, dynamic> json) {
+    return CustomAIContext(
+      systemTitle: json['systemTitle'] as String,
+      lambdaLabel: json['lambdaLabel'] as String,
+      muLabel: json['muLabel'] as String,
+      serverLabel: json['serverLabel'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'systemTitle': systemTitle,
+      'lambdaLabel': lambdaLabel,
+      'muLabel': muLabel,
+      'serverLabel': serverLabel,
+    };
+  }
+}
