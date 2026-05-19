@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'screens/input_screen.dart';
 import 'screens/model_selection_screen.dart';
 import 'screens/result_screen.dart';
+import 'screens/settings_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
@@ -45,6 +46,10 @@ class QueueCalcApp extends StatelessWidget {
                 case HistoryScreen.routeName:
                   return MaterialPageRoute(
                     builder: (_) => const HistoryScreen(),
+                  );
+                case SettingsScreen.routeName:
+                  return MaterialPageRoute(
+                    builder: (_) => const SettingsScreen(),
                   );
                 default:
                   return null;

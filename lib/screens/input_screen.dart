@@ -222,12 +222,19 @@ class _InputScreenState extends State<InputScreen> {
 
   Future<String> _getApiKey() async {
     const apiKey = String.fromEnvironment('GEMINI_API_KEY');
-    if (apiKey.isEmpty) {
-      throw Exception(
-        'API key de Gemini no configurada. Ejecuta con: flutter run --dart-define=GEMINI_API_KEY=tu_key',
-      );
+    if (apiKey.isNotEmpty) {
+      return apiKey;
     }
-    return apiKey;
+    
+    final prefs = await SharedPreferences.getInstance();
+    final storedKey = prefs.getString('gemini_api_key');
+    if (storedKey != null && storedKey.isNotEmpty) {
+      return storedKey;
+    }
+    
+    throw Exception(
+      'API key de Gemini no configurada. Ve a Configuracion para ingresar tu API key.',
+    );
   }
 
   String? _positiveValidator(String? value) {

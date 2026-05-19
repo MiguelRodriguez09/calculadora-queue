@@ -6,6 +6,7 @@ import '../widgets/gradient_background.dart';
 import '../widgets/primary_button.dart';
 import 'history_screen.dart';
 import 'model_selection_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,6 +22,12 @@ class HomeScreen extends StatelessWidget {
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
             onPressed: () {
               context.read<AppState>().toggleTheme(!isDark);
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () {
+              Navigator.pushNamed(context, SettingsScreen.routeName);
             },
           ),
           IconButton(
