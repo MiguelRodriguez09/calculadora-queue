@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/history_item.dart';
 import '../models/queue_models.dart';
@@ -97,7 +98,7 @@ class _InputScreenState extends State<InputScreen> {
               ),
             ] else ...[
               SectionHeader(
-                title: customContext.systemTitle,
+                title: customContext!.systemTitle,
                 subtitle: 'Ingresa los valores para el calculo.',
               ),
               const SizedBox(height: 24),
@@ -111,7 +112,7 @@ class _InputScreenState extends State<InputScreen> {
                         decimal: true,
                       ),
                       decoration: InputDecoration(
-                        labelText: customContext.lambdaLabel,
+                        labelText: customContext!.lambdaLabel,
                       ),
                       validator: _positiveValidator,
                     ),
@@ -127,7 +128,7 @@ class _InputScreenState extends State<InputScreen> {
                         decimal: true,
                       ),
                       decoration: InputDecoration(
-                        labelText: customContext.muLabel,
+                        labelText: customContext!.muLabel,
                       ),
                       validator: _positiveValidator,
                     ),
@@ -142,7 +143,7 @@ class _InputScreenState extends State<InputScreen> {
                         controller: _serversController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: customContext.serverLabel,
+                          labelText: customContext!.serverLabel,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {

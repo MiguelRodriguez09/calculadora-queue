@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'dart:io';
+
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 import '../models/queue_models.dart';
@@ -84,9 +88,33 @@ Ahora genera el JSON para la descripcion proporcionada:
         muLabel: decoded['muLabel'] as String,
         serverLabel: decoded['serverLabel'] as String,
       );
+    } on SocketException catch (e) {
+      throw Exception(
+        'Error de conexion: Verifica tu conexion a internet.\n\n'
+        'Detalles: ${e.message}\n\n'
+        'La app necesita acceso a internet para consultar la API de Gemini.',
+      );
     } on GenerativeAIException catch (e) {
       throw Exception('Error de la API de Gemini: ${e.message}');
+    } on HttpException catch (e) {
+      throw Exception(
+        'Error de red: No se pudo conectar con el servidor.\n\n'
+        'Verifica:\n'
+        '- Tienes conexion a internet\n'
+        '- No estas en modo avion\n'
+        '- Tu red permite acceso a Google APIs',
+      );
     } catch (e) {
+      if (e.toString().contains('Failed host lookup') ||
+          e.toString().contains('No address associated')) {
+        throw Exception(
+          'Error de DNS: No se pudo resolver el servidor de Gemini.\n\n'
+          'Posibles causas:\n'
+          '- Sin conexion a internet\n'
+          - Problemas de DNS en tu red\n'
+          '- Firewall bloquea Google APIs',
+        );
+      }
       throw Exception('Error al generar etiquetas: $e');
     }
   }
