@@ -1,0 +1,94 @@
+import '../utils/formatters.dart';
+
+enum QueueModelType {
+  mm1,
+  mms,
+}
+
+enum RateUnit {
+  perHour,
+  perMinute,
+  perSecond,
+}
+
+extension RateUnitX on RateUnit {
+  String get label {
+    switch (this) {
+      case RateUnit.perHour:
+        return 'por hora';
+      case RateUnit.perMinute:
+        return 'por minuto';
+      case RateUnit.perSecond:
+        return 'por segundo';
+    }
+  }
+
+  double toPerHour(double value) {
+    switch (this) {
+      case RateUnit.perHour:
+        return value;
+      case RateUnit.perMinute:
+        return value * 60;
+      case RateUnit.perSecond:
+        return value * 3600;
+    }
+  }
+}
+
+class QueueInput {
+  final QueueModelType model;
+  final double lambda;
+  final double mu;
+  final int servers;
+  final RateUnit lambdaUnit;
+  final RateUnit muUnit;
+
+  const QueueInput({
+    required this.model,
+    required this.lambda,
+    required this.mu,
+    required this.servers,
+    required this.lambdaUnit,
+    required this.muUnit,
+  });
+
+  double get lambdaPerHour => lambdaUnit.toPerHour(lambda);
+  double get muPerHour => muUnit.toPerHour(mu);
+
+  String describe() {
+    final lambdaLabel = '${formatNumber(lambda)} ${lambdaUnit.label}';
+    final muLabel = '${formatNumber(mu)} ${muUnit.label}';
+    if (model == QueueModelType.mm1) {
+      return 'λ = $lambdaLabel, μ = $muLabel';
+    }
+    return 'λ = $lambdaLabel, μ = $muLabel, s = $servers';
+  }
+}
+
+class CalculationResult {
+  final QueueModelType model;
+  final double lambdaPerHour;
+  final double muPerHour;
+  final int servers;
+  final double utilization;
+  final double p0;
+  final double lq;
+  final double l;
+  final double wqHours;
+  final double wHours;
+  final Map<String, List<String>> steps;
+
+  const CalculationResult({
+    required this.model,
+    required this.lambdaPerHour,
+    required this.muPerHour,
+    required this.servers,
+    required this.utilization,
+    required this.p0,
+    required this.lq,
+    required this.l,
+    required this.wqHours,
+    required this.wHours,
+    required this.steps,
+  });
+}
