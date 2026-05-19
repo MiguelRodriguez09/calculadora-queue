@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import '../models/queue_models.dart';
 
 class AIService {
-  static const String _baseUrl = 'https://generativelanguage.googleapis.com';
+  static const String _baseUrl = 'https://generativelanguage.googleapis.com/v1';
   static const String _model = 'gemini-1.5-flash';
   final String _apiKey;
 
