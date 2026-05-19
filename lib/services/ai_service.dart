@@ -65,7 +65,7 @@ Ahora genera el JSON para la descripcion proporcionada:
 ''';
 
     final url = Uri.parse(
-      '$_baseUrl/v1beta/models/$_model:generateContent?key=$_apiKey',
+      '$_baseUrl/models/$_model:generateContent?key=$_apiKey',
     );
 
     try {
