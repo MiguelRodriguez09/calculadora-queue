@@ -1,11 +1,15 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/history_item.dart';
 import '../models/queue_models.dart';
+import '../services/ai_service.dart';
+import '../services/queue_calculator.dart';
 import '../utils/formatters.dart';
 import '../widgets/formula_block.dart';
 import '../widgets/metric_card.dart';
+import '../widgets/optimization_chart.dart';
 import '../widgets/section_header.dart';
 import '../services/export_service.dart';
 import '../services/pdf_service.dart';
@@ -16,7 +20,7 @@ class ResultScreenArgs {
   const ResultScreenArgs({required this.historyItem});
 }
 
-class ResultScreen extends StatelessWidget {
+class ResultScreen extends StatefulWidget {
   static const routeName = '/result';
 
   final ResultScreenArgs args;
@@ -24,8 +28,66 @@ class ResultScreen extends StatelessWidget {
   const ResultScreen({super.key, required this.args});
 
   @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  List<ServerScenario>? _scenarios;
+  OptimizationAnalysis? _analysis;
+  bool _isLoadingAnalysis = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOptimizationAnalysis();
+  }
+
+  Future<void> _loadOptimizationAnalysis() async {
+    final item = widget.args.historyItem;
+    if (item.input.model != QueueModelType.mms) {
+      return;
+    }
+
+    setState(() => _isLoadingAnalysis = true);
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final apiKey = prefs.getString('gemini_api_key');
+
+      final scenarios = QueueCalculator.computeForServerRange(
+        item.input,
+        minServers: 1,
+        maxServers: item.input.servers + 4,
+      );
+
+      setState(() => _scenarios = scenarios);
+
+      if (apiKey != null && apiKey.isNotEmpty) {
+        try {
+          final aiService = AIService(apiKey: apiKey);
+          final analysis = await aiService.generateOptimizationAnalysis(scenarios);
+          if (mounted) {
+            setState(() => _analysis = analysis);
+          }
+        } catch (e) {
+          // Silently fail - don't show error for AI analysis
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingAnalysis = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final item = args.historyItem;
+    final item = widget.args.historyItem;
     final result = item.result;
 
     return Scaffold(
@@ -55,6 +117,22 @@ class ResultScreen extends StatelessWidget {
             _metricsGrid(result),
             const SizedBox(height: 20),
             _chartCard(context, result),
+            if (_scenarios != null && _scenarios!.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              OptimizationChart(
+                scenarios: _scenarios!,
+                recommendedServers: _analysis?.recommendedServers,
+                percentageChanges: _analysis?.percentageChanges,
+              ),
+            ],
+            if (_analysis != null) ...[
+              const SizedBox(height: 20),
+              _aiRecommendationCard(),
+            ],
+            if (_isLoadingAnalysis) ...[
+              const SizedBox(height: 20),
+              const Center(child: CircularProgressIndicator()),
+            ],
             const SizedBox(height: 20),
             const SectionHeader(
               title: 'Desarrollo matematico',
@@ -91,7 +169,7 @@ class ResultScreen extends StatelessWidget {
           crossAxisSpacing: 12,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 1.4,
+          childAspectRatio: 1.6,
           children: [
             MetricCard(
               title: 'Utilizacion (ρ)',
@@ -195,6 +273,53 @@ class ResultScreen extends StatelessWidget {
                     },
                   ),
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _aiRecommendationCard() {
+    if (_analysis == null) return const SizedBox.shrink();
+
+    return Card(
+      color: Colors.green.shade50,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.green.shade100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.auto_awesome,
+                color: Colors.green.shade700,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Recomendacion de optimizacion',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.green.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _analysis!.aiRecommendation,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                ],
               ),
             ),
           ],

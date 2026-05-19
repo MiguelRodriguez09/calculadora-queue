@@ -139,4 +139,28 @@ class QueueCalculator {
     }
     return result;
   }
+
+  static List<ServerScenario> computeForServerRange(
+    QueueInput input, {
+    int minServers = 1,
+    int? maxServers,
+  }) {
+    final baseMax = maxServers ?? (input.servers + 4);
+    final scenarios = <ServerScenario>[];
+
+    for (var s = minServers; s <= baseMax; s++) {
+      final newInput = QueueInput(
+        model: QueueModelType.mms,
+        lambda: input.lambda,
+        mu: input.mu,
+        servers: s,
+        lambdaUnit: input.lambdaUnit,
+        muUnit: input.muUnit,
+      );
+      final result = compute(newInput);
+      scenarios.add(ServerScenario.fromResult(result));
+    }
+
+    return scenarios;
+  }
 }

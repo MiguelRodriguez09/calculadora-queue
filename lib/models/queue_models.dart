@@ -124,3 +124,46 @@ class CustomAIContext {
     };
   }
 }
+
+class ServerScenario {
+  final int servers;
+  final double utilization;
+  final double lq;
+  final double l;
+  final double wqHours;
+  final double wHours;
+
+  const ServerScenario({
+    required this.servers,
+    required this.utilization,
+    required this.lq,
+    required this.l,
+    required this.wqHours,
+    required this.wHours,
+  });
+
+  factory ServerScenario.fromResult(CalculationResult result) {
+    return ServerScenario(
+      servers: result.servers,
+      utilization: result.utilization,
+      lq: result.lq,
+      l: result.l,
+      wqHours: result.wqHours,
+      wHours: result.wHours,
+    );
+  }
+}
+
+class OptimizationAnalysis {
+  final List<ServerScenario> scenarios;
+  final int recommendedServers;
+  final String aiRecommendation;
+  final Map<String, String> percentageChanges;
+
+  const OptimizationAnalysis({
+    required this.scenarios,
+    required this.recommendedServers,
+    required this.aiRecommendation,
+    required this.percentageChanges,
+  });
+}
