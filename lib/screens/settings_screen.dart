@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../state/app_state.dart';
 
 class SettingsScreen extends StatefulWidget {
   static const routeName = '/settings';

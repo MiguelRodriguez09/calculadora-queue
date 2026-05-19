@@ -7,6 +7,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final appState = AppState();
   await appState.load();
-  await appState.loadAIContext();
+  try {
+    await appState.loadAIContext();
+  } catch (e) {
+    // Ignore errors loading AI context - user can configure later
+    debugPrint('Could not load AI context: $e');
+  }
   runApp(QueueCalcApp(appState: appState));
 }
